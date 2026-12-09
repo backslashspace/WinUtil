@@ -35,9 +35,9 @@ public sealed partial class SystemSecurityWindow
                new(true, false, "Deactivate camera on locked screen",                               null!),
                new(true, false, "Deactivate app voice commands in locked state",                    null!),
                new(true, false, "Deactivate windows voice commands",                                null!),
-               new(true, false, "*Enable FIPS algorithm policy",                                    "Might prevent some apps from starting"),
+               new(false, false, "*Enable FIPS algorithm policy",                                    "Might prevent some apps from starting"),
                new(true, false, "*Set Kernel-DMA Protection enumeration policy",                    "Only allow 'DMA-Protection' capable devices"),
-               new(true, false, "*Set custom SSL Ecc Curves",                                       "Prefer secP___r1 over nistP___"),
+               new(false, false, "*Set custom SSL Ecc Curves",                                      "Prefer secP___r1 over nistP___"),
             ];
 
         OptionSelector optionSelector = new("Harden Options", options, new(true, 0, "harden.cfg"));

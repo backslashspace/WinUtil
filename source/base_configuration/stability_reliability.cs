@@ -15,18 +15,18 @@ public sealed partial class BaseConfigurationWindow
         OptionSelector.Option[] options =
         [
             new(true, false, "*Disable fast startup",                        "It is recommended to turn off the Windows 'Hybrid Shutdown' feature,\nthis will provide better compatibility and stability in the long term,\nas Hybrid Shutdown does not fully shut down the system in normal\noperation when pressing 'Shut Down PC'."),
-                new(true, false, "*Explorer process separation",                 "This can improve system stability and prevents the desktop from\ncrashing when an Explorer window becomes unresponsive. (Each explorer window gets its own process)"),
-                new(true, false, "*Enable NTFS long paths",                      "This allows windows to use paths that are longer than 260 characters."),
-                new(true, false, "*Deactivate local security questions",         "This improves security, answers of security questions are stored as plain text in the registry."),
-                new(true, false, "*Properly handle multiple network adapters",   "This allows the user to have multiple *usable* network connections at the same time.\n\nBy default, Windows tries to keep the number of network connections to a minimum, this could lead to automatic disconnects under some conditions.\n\nAn example would be being connected to a network via Wi-Fi and Ethernet at the same time, by default, Windows would always prefer the Ethernet adapter for all traffic and disconnect from the Wi-Fi network after some time, even if some resources like Internet are only accessible from the Wi-Fi network.\n(The same applies to WWAN cards)\n\n[i] IgnoreNonRoutableEthernet=1, fMinimizeConnections=0"),
-                new(true, false, "*Disable Windows Update auto reboot",          "Disable Windows Update auto reboot while users are logged in."),
-                new(true, false, "Create small memory dump file on crash",       null!),
-                new(true, false, "*Remove dynamic user home directory links",    "By default, the documents, video and image folders are linked to each other,\nthis can lead to some unexpected behavior,\nlike copying the contents of all folders when only copying the documents folder."),
-                new(true, false, "*Use old boot policy",                         "Allows to enter the recovery menu during boot (F8)"),
-                new(true, false, "*Enable BSoD messages",                        "The old bluescreen of death | more crash information"),
-                new(true, false, "*Verbose System Status",                       "This is on by default on Windows Server | for example shows: Ending Services, Waiting for session manager etc instead of Shutting down"),
-                new(true, false, "*Show 'End Task' Button",                      "Allows you to end a task when right clicking an app in the task bar"),
-            ];
+            new(true, false, "*Explorer process separation",                 "This can improve system stability and prevents the desktop from\ncrashing when an Explorer window becomes unresponsive. (Each explorer window gets its own process)"),
+            new(true, false, "*Enable NTFS long paths",                      "This allows windows to use paths that are longer than 260 characters."),
+            new(true, false, "*Deactivate local security questions",         "This improves security, answers of security questions are stored as plain text in the registry."),
+            new(true, false, "*Properly handle multiple network adapters",   "This allows the user to have multiple *usable* network connections at the same time.\n\nBy default, Windows tries to keep the number of network connections to a minimum, this could lead to automatic disconnects under some conditions.\n\nAn example would be being connected to a network via Wi-Fi and Ethernet at the same time, by default, Windows would always prefer the Ethernet adapter for all traffic and disconnect from the Wi-Fi network after some time, even if some resources like Internet are only accessible from the Wi-Fi network.\n(The same applies to WWAN cards)\n\n[i] IgnoreNonRoutableEthernet=1, fMinimizeConnections=0"),
+            new(true, false, "*Disable Windows Update auto reboot",          "Disable Windows Update auto reboot while users are logged in."),
+            new(true, false, "Create small memory dump file on crash",       null!),
+            new(true, false, "*Remove dynamic user home directory links",    "By default, the documents, video and image folders are linked to each other,\nthis can lead to some unexpected behavior,\nlike copying the contents of all folders when only copying the documents folder."),
+            new(true, false, "*Use old boot policy",                         "Allows to enter the recovery menu during boot (F8)"),
+            new(true, false, "*Enable BSoD messages",                        "The old bluescreen of death | more crash information"),
+            new(true, false, "*Verbose System Status",                       "This is on by default on Windows Server | for example shows: Ending Services, Waiting for session manager etc instead of Shutting down"),
+            new(true, false, "*Show 'End Task' Button",                      "Allows you to end a task when right clicking an app in the task bar"),
+        ];
 
         OptionSelector optionSelector = new("Stability & Reliability", options, new(true, 1, "stability.cfg"));
         optionSelector.ShowDialog();

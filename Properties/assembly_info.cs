@@ -19,6 +19,6 @@ using System.Runtime.InteropServices;
                                               // designspezifischen Ressourcenwörterbuch nicht gefunden werden kann.)
 )]
 
-[assembly: AssemblyVersion("1.5.0.0")]
-[assembly: AssemblyFileVersion("1.5.0.880")]
+[assembly: AssemblyVersion("1.6.0.0")]
+[assembly: AssemblyFileVersion("1.6.0.937")]
 [assembly: AssemblyInformationalVersion("impl. collection")]

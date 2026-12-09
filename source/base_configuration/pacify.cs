@@ -1,49 +1,60 @@
 using System;
 using BSS.Logging;
 using Microsoft.Win32;
+using System.ComponentModel;
 using System.Threading.Tasks;
+using Microsoft.Win32.SafeHandles;
+using System.Runtime.InteropServices;
 
 public sealed partial class BaseConfigurationWindow
 {
     private const String PACIFY_SOURCE = "Pacify";
+
+    [DllImport("advapi32", CharSet = CharSet.Unicode)]
+    // https://learn.microsoft.com/en-us/windows/win32/api/winreg/nf-winreg-regloadappkeyw
+    private static extern Int32 RegLoadAppKeyW(String lpFile, out IntPtr phkResult, UInt32 samDesired, UInt32 dwOptions, UInt32 reserved);
+
+    private const UInt32 KEY_ALL_ACCESS = 0xF003F;
 
     private async static Task Pacify()
     {
         OptionSelector.Option[] options =
         [
             new(true, false, "Show file extensions",                                                                    null!),
-                new(true, false, "Set default explorer page to \"This PC\"",                                                null!),
-                new(true, false, "Mark encrypted/compressed NTFS files/folders with colors",                                null!),
-                new(true, false, "*Activate explorer compact mode",                                                         "This was the fault in windows 10."),
-                new(true, false, "Explorer don't pretty path",                                                              null!),
-                new(true, false, "*Show file operations details",                                                           "Enable the transfer speed graph."),
-                new(true, false, "Deactivate search bar web search",                                                        null!),
-                new(true, false, "Disable safe search",                                                                     null!),
-                new(RunContextInfo.Windows.IsServer, !RunContextInfo.Windows.IsServer, "Enable disk usage in Task Manager", null!),
-                new(true, false, "Disable 'No Microsoft Account Connected' Message in start menu",                          null!),
-                new(true, false, "Deactivate narrator hotkey",                                                              null!),
-                new(true, false, "Show Start menu Settings, Network and Explorer integration in start menu",                null!),
-                new(false, false, "*Install HyperKey Deregisterer",                                                          "Starts right after the user initialization during logon and deregisters all hotkeys for a newly created shell process.\nThis process is not visible to the user and does not keep running in the background after initialization.\n\nExample: WIN+C\nSTRG+SHIFT+ALT+SPACE\nWIN+W\n etc"),
-                new(true, false, "Disable Cortana",                                                                         null!),
-                new(true, false, "*Disable GameDVR",                                                                        "Disables game bar."),
-                new(true, false, "Deactivate StickyKeys",                                                                   null!),
-                new(true, false, "Deactivate system ads / suggestions & auto app installation",                             null!),
-                new(true, false, "Remove and deactivate Copilot",                                                           null!),
-                new(true, false, "Remove and deactivate Recall",                                                            null!),
-                new(true, false, "Don't ask for ways to get the most out of Windows",                                       null!),
-                new(true, false, "Turn off auto installation of Microsoft Teams in the taskbar",                            null!),
-                new(true, false, "Disable Windows Defender reminder to sign into a MS account",                             null!),
-                new(true, false, "Disable Windows Defender reminder to turn on Edge SmartScreen filter",                    null!),
-                new(true, false, "Disable News and Interest in taskbar*",                                                   "Can only be removed when the user choice protection driver was removed via 'sc.exe delete UCPD' (requires a reboot) - also remove the scheduled installation task.."!),
-                new(true, false, "Disable OneDrive Notifications in Explorer",                                              null!),
-                new(true, false, "Show more apps in the start menu",                                                        null!),
-                new(true, false, "Enable Numlock on start",                                                                 null!),
-                new(true, false, "*Don't automatically choose the appropriate folder type",                                 "This will speed up file explorer browsing in large directories, where normally it would first index all files and load all preview images of all videos"),
-                new(true, false, "*Remove UCPD (user choice protection driver and its scheduled task)",                     "Required to edit some settings in windows"),
-                new(true, false, "Disable Windows Hello for Business",                                                      null!), // post login screen via C:\Windows\System32\WWAHost.exe
-            ];
+            new(true, false, "Set default explorer page to \"This PC\"",                                                null!),
+            new(true, false, "Mark encrypted/compressed NTFS files/folders with colors",                                null!),
+            new(true, false, "*Activate explorer compact mode",                                                         "This was the fault in windows 10."),
+            new(true, false, "Explorer don't pretty path",                                                              null!),
+            new(true, false, "*Show file operations details",                                                           "Enable the transfer speed graph."),
+            new(true, false, "Deactivate search bar web search",                                                        null!),
+            new(true, false, "Disable safe search",                                                                     null!),
+            new(RunContextInfo.Windows.IsServer, !RunContextInfo.Windows.IsServer, "Enable disk usage in Task Manager", null!),
+            new(true, false, "Disable 'No Microsoft Account Connected' Message in start menu",                          null!),
+            new(true, false, "Deactivate narrator hotkey",                                                              null!),
+            new(true, false, "Show Start menu Settings, Network and Explorer integration in start menu",                null!),
+            new(false, false, "*Install HyperKey Deregisterer",                                                         "Starts right after the user initialization during logon and deregisters all hotkeys for a newly created shell process.\nThis process is not visible to the user and does not keep running in the background after initialization.\n\nExample: WIN+C\nSTRG+SHIFT+ALT+SPACE\nWIN+W\n etc"),
+            new(true, false, "Disable Cortana",                                                                         null!),
+            new(true, false, "*Disable GameDVR",                                                                        "Disables game bar."),
+            new(true, false, "Deactivate StickyKeys",                                                                   null!),
+            new(true, false, "Deactivate system ads / suggestions & auto app installation",                             null!),
+            new(true, false, "Don't ask for ways to get the most out of Windows",                                       null!),
+            new(true, false, "Turn off auto installation of Microsoft Teams in the taskbar",                            null!),
+            new(true, false, "Disable Windows Defender reminder to sign into a MS account",                             null!),
+            new(true, false, "Disable Windows Defender reminder to turn on Edge SmartScreen filter",                    null!),
+            new(true, false, "Disable 'News and Interest' and Widgets in taskbar*",                                     "Can only be removed when the user choice protection driver was removed via 'sc.exe delete UCPD' (requires a reboot) - also remove the scheduled installation task.."!),
+            new(true, false, "Disable OneDrive Notifications in Explorer",                                              null!),
+            new(true, false, "Show more apps in the start menu",                                                        null!),
+            new(true, false, "Enable Numlock on start",                                                                 null!),
+            new(true, false, "*Don't automatically choose the appropriate folder type",                                 "This will speed up file explorer browsing in large directories, where normally it would first index all files and load all preview images of all videos"),
+            new(true, false, "*Remove UCPD (user choice protection driver and its scheduled task)",                     "Required to edit some settings in windows"),
+            new(true, false, "Disable Windows Hello for Business",                                                      null!), // post login screen via C:\Windows\System32\WWAHost.exe
+            new(true, false, "*Set custom number and currency punctuation",                                             "fmt: 123'456'789.12 <money> -123'456'789.83"),
+            new(true, false, "Deactivate Teredo",                                                                       null!),
+            new(true, false, "*Don't auto install local OneDrive on first login (new users)",                           "Edits C:\\Users\\Default\\NTUSER.DAT"),
+            new(true, false, "Enable 'Run as different user' in the start menu",                                        null!),
+        ];
 
-        OptionSelector optionSelector = new("Streamline & Pacify", options, new(true, 1, "pacify.cfg"));
+        OptionSelector optionSelector = new("Streamline & Pacify", options, new(true, 2, "pacify.cfg"));
         optionSelector.ShowDialog();
 
         if (!optionSelector.Result.CommitSelection) return;
@@ -359,49 +370,6 @@ public sealed partial class BaseConfigurationWindow
             {
                 if (optionSelector.Result.UserSelection[17])
                 {
-                    Log.FastLog("[MACHINE][USER] Removing and deactivating Copilot", LogSeverity.Info, PACIFY_SOURCE);
-
-                    Utility.Execute.Process(new(@"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", "-c \"Get-AppxPackage -AllUsers | Where-Object {$_.Name -Like '*Microsoft.Copilot*'} | Remove-AppxPackage -AllUsers -ErrorAction Continue\"", true, true, true));
-                    Registry.SetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\Shell\\BrandedKey", "BrandedKeyChoiceType", "Search", RegistryValueKind.String);
-                    Registry.SetValue("HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot", "TurnOffWindowsCopilot", 1, RegistryValueKind.DWord);
-                    Registry.SetValue("HKEY_LOCAL_MACHINE\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot", "TurnOffWindowsCopilot", 1, RegistryValueKind.DWord);
-                    Registry.SetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "ShowCopilotButton", 0, RegistryValueKind.DWord);
-                    Registry.SetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\Shell\\Copilot\\BingChat", "IsUserEligible", 0, RegistryValueKind.DWord);
-                }
-            }
-            catch (Exception exception)
-            {
-                Log.FastLog("[MACHINE][USER] Removing and deactivating Copilot failed with: " + exception.Message, LogSeverity.Error, PACIFY_SOURCE);
-            }
-
-            try
-            {
-                if (optionSelector.Result.UserSelection[18])
-                {
-                    Log.FastLog("[MACHINE][USER] Removing and deactivating Recall", LogSeverity.Info, PACIFY_SOURCE);
-
-                    Utility.Execute.Process(new(@"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", "-c \"Disable-WindowsOptionalFeature -Online -FeatureName 'Recall'\"", true, true, true));
-                    Registry.SetValue("HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\Windows\\WindowsAI", "DisableAIDataAnalysis", 1, RegistryValueKind.DWord);
-                    Registry.SetValue("HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\Windows\\WindowsAI\\DisableAIDataAnalysis", "value", 1, RegistryValueKind.DWord);
-                    Registry.SetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "DisableAIDataAnalysis", 1, RegistryValueKind.DWord);
-                    Registry.SetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI\\DisableAIDataAnalysis", "value", 1, RegistryValueKind.DWord);
-
-                    Registry.SetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint", "DisableCocreator", 1, RegistryValueKind.DWord);
-                    Registry.SetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint", "DisableGenerativeFill", 1, RegistryValueKind.DWord);
-                    Registry.SetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint", "DisableImageCreator", 1, RegistryValueKind.DWord);
-                    Registry.SetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "DisableAIDataAnalysis", 1, RegistryValueKind.DWord);
-                    Registry.SetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "AllowRecallEnablement", 0, RegistryValueKind.DWord);
-                }
-            }
-            catch (Exception exception)
-            {
-                Log.FastLog("[MACHINE][USER] Removing and deactivating Recall failed with: " + exception.Message, LogSeverity.Error, PACIFY_SOURCE);
-            }
-
-            try
-            {
-                if (optionSelector.Result.UserSelection[19])
-                {
                     Log.FastLog("[USER] Don't ask for ways to get the most out of Windows", LogSeverity.Info, PACIFY_SOURCE);
 
                     Registry.SetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement", "ScoobeSystemSettingEnabled", 0, RegistryValueKind.DWord);
@@ -414,7 +382,7 @@ public sealed partial class BaseConfigurationWindow
 
             try
             {
-                if (optionSelector.Result.UserSelection[20])
+                if (optionSelector.Result.UserSelection[18])
                 {
                     Log.FastLog("[MACHINE] Turn off auto installation of Microsoft Teams in taskbar", LogSeverity.Info, PACIFY_SOURCE);
 
@@ -435,7 +403,7 @@ public sealed partial class BaseConfigurationWindow
 
             try
             {
-                if (optionSelector.Result.UserSelection[21])
+                if (optionSelector.Result.UserSelection[19])
                 {
                     Log.FastLog("[USER] Disabling Windows Defender reminder to sign into a MS account", LogSeverity.Info, PACIFY_SOURCE);
 
@@ -449,7 +417,7 @@ public sealed partial class BaseConfigurationWindow
 
             try
             {
-                if (optionSelector.Result.UserSelection[22])
+                if (optionSelector.Result.UserSelection[20])
                 {
                     Log.FastLog("[USER] Disabling Windows Defender reminder to turn on Edge SmartScreen filter", LogSeverity.Info, PACIFY_SOURCE);
 
@@ -463,9 +431,11 @@ public sealed partial class BaseConfigurationWindow
 
             try
             {
-                if (optionSelector.Result.UserSelection[23])
+                if (optionSelector.Result.UserSelection[21])
                 {
-                    Log.FastLog("[USER] Disabling News and Interest in taskbar", LogSeverity.Info, PACIFY_SOURCE);
+                    Log.FastLog("[USER] Disable 'News and Interest' and Widgets in taskbar", LogSeverity.Info, PACIFY_SOURCE);
+
+                    Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarDa", 0, RegistryValueKind.DWord);
 
                     if (Utility.UnlockRegistryKey("HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Feeds", RunContextInfo.Windows.AdministratorGroupName))
                     {
@@ -477,18 +447,18 @@ public sealed partial class BaseConfigurationWindow
                     }
                     else
                     {
-                        Log.FastLog("[USER] Disabling News and Interest in taskbar failed with: failed to take ownership of HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Communications", LogSeverity.Error, PACIFY_SOURCE);
+                        Log.FastLog("[USER] Disable 'News and Interest' and Widgets in taskbar failed with: failed to take ownership of HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Communications", LogSeverity.Error, PACIFY_SOURCE);
                     }
                 }
             }
             catch (Exception exception)
             {
-                Log.FastLog("[USER] Disabling News and Interest in taskbar failed with: " + exception.Message + " - It is required to remove the UCPD driver to access this registry key", LogSeverity.Warning, PACIFY_SOURCE);
+                Log.FastLog("[USER] Disable 'News and Interest' and Widgets in taskbar failed with: " + exception.Message + " - It is required to remove the UCPD driver to access this registry key", LogSeverity.Warning, PACIFY_SOURCE);
             }
 
             try
             {
-                if (optionSelector.Result.UserSelection[24])
+                if (optionSelector.Result.UserSelection[22])
                 {
                     Log.FastLog("[USER] Disabling OneDrive Notifications in Explorer", LogSeverity.Info, PACIFY_SOURCE);
 
@@ -502,7 +472,7 @@ public sealed partial class BaseConfigurationWindow
 
             try
             {
-                if (optionSelector.Result.UserSelection[25])
+                if (optionSelector.Result.UserSelection[23])
                 {
                     Log.FastLog("[USER] Showing more apps in the start menu", LogSeverity.Info, PACIFY_SOURCE);
 
@@ -516,7 +486,7 @@ public sealed partial class BaseConfigurationWindow
 
             try
             {
-                if (optionSelector.Result.UserSelection[26])
+                if (optionSelector.Result.UserSelection[24])
                 {
                     Log.FastLog("[MACHINE] Enabling Numlock after boot", LogSeverity.Info, PACIFY_SOURCE);
                     Registry.SetValue("HKEY_USERS\\.DEFAULT\\Control Panel\\Keyboard", "InitialKeyboardIndicators", 2, RegistryValueKind.DWord);
@@ -529,7 +499,7 @@ public sealed partial class BaseConfigurationWindow
 
             try
             {
-                if (optionSelector.Result.UserSelection[27])
+                if (optionSelector.Result.UserSelection[25])
                 {
                     Log.FastLog("[USER] Don't automatically choose the appropriate folder type", LogSeverity.Info, PACIFY_SOURCE);
 
@@ -547,7 +517,7 @@ public sealed partial class BaseConfigurationWindow
 
             try
             {
-                if (optionSelector.Result.UserSelection[28])
+                if (optionSelector.Result.UserSelection[26])
                 {
                     Log.FastLog("[MACHINE] Deleting UCPD (user choice protection driver and its scheduled task)", LogSeverity.Info, PACIFY_SOURCE);
 
@@ -571,7 +541,7 @@ public sealed partial class BaseConfigurationWindow
 
             try
             {
-                if (optionSelector.Result.UserSelection[29])
+                if (optionSelector.Result.UserSelection[27])
                 {
                     Log.FastLog("[MACHINE] Disabling Windows Hello for Business", LogSeverity.Info, PACIFY_SOURCE);
 
@@ -582,6 +552,72 @@ public sealed partial class BaseConfigurationWindow
             catch (Exception exception)
             {
                 Log.FastLog("[MACHINE] Disabling Windows Hello for Business failed with: " + exception.Message, LogSeverity.Error, PACIFY_SOURCE);
+            }
+
+            try
+            {
+                if (optionSelector.Result.UserSelection[28])
+                {
+                    Log.FastLog("[USER] Setting custom number and currency punctuation", LogSeverity.Info, PACIFY_SOURCE);
+
+                    Registry.SetValue("HKEY_CURRENT_USER\\Control Panel\\International", "sDecimal", ".", RegistryValueKind.String);
+                    Registry.SetValue("HKEY_CURRENT_USER\\Control Panel\\International", "sThousand", "'", RegistryValueKind.String);
+                    Registry.SetValue("HKEY_CURRENT_USER\\Control Panel\\International", "sMonDecimalSep", ".", RegistryValueKind.String);
+                    Registry.SetValue("HKEY_CURRENT_USER\\Control Panel\\International", "sMonThousandSep", "'", RegistryValueKind.String);
+                }
+            }
+            catch (Exception exception)
+            {
+                Log.FastLog("[USER] Setting custom number and currency punctuation failed with: " + exception.Message, LogSeverity.Error, PACIFY_SOURCE);
+            }
+
+            try
+            {
+                if (optionSelector.Result.UserSelection[29])
+                {
+                    Log.FastLog("[MACHINE] Deactivating Teredo", LogSeverity.Info, PACIFY_SOURCE);
+                    Registry.SetValue("HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\iphlpsvc\\Teredo", "Type", 4, RegistryValueKind.DWord);
+                }
+            }
+            catch (Exception exception)
+            {
+                Log.FastLog("[MACHINE] Deactivating Teredo failed with: " + exception.Message, LogSeverity.Error, PACIFY_SOURCE);
+            }
+
+            try
+            {
+                if (optionSelector.Result.UserSelection[30])
+                {
+                    Log.FastLog("[MACHINE] Don't auto install local OneDrive on first login (new users)", LogSeverity.Info, PACIFY_SOURCE);
+
+                    Int32 status = RegLoadAppKeyW(@"C:\Users\Default\NTUSER.DAT", out IntPtr keyHandle, KEY_ALL_ACCESS, 0, 0);
+                    if (status != 0) throw new Win32Exception(status);
+
+                    using (RegistryKey root = RegistryKey.FromHandle(new SafeRegistryHandle(keyHandle, true)))
+                    {
+                        using (RegistryKey run = root.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true))
+                        {
+                            run?.DeleteValue("OneDriveSetup", false);
+                        }
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                Log.FastLog("[MACHINE] Don't auto install local OneDrive on first login (new users) failed with: " + exception.Message, LogSeverity.Error, PACIFY_SOURCE);
+            }
+
+            try
+            {
+                if (optionSelector.Result.UserSelection[31])
+                {
+                    Log.FastLog("[USER] Enabling 'Run as different user' in the start menu", LogSeverity.Info, PACIFY_SOURCE);
+                    Registry.SetValue("HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\Windows\\Explorer", "ShowRunAsDifferentUserInStart", 1, RegistryValueKind.DWord);
+                }
+            }
+            catch (Exception exception)
+            {
+                Log.FastLog("[USER] Enabling 'Run as different user' in the start menu failed with: " + exception.Message, LogSeverity.Error, PACIFY_SOURCE);
             }
 
             Utility.RestartExplorerForUser();

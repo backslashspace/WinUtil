@@ -89,7 +89,7 @@
     <Compile Include="source\applications\codecs.cs" />
     <Compile Include="source\applications\imageglass.cs" />
     <Compile Include="source\applications\notepad++.cs" />
-    <Compile Include="source\applications\onedrive.cs" />
+    <Compile Include="source\applications\windows_apps.cs" />
     <Compile Include="source\applications\applications_window.xaml.cs">
       <DependentUpon>applications_window.xaml</DependentUpon>
     </Compile>

@@ -57,18 +57,45 @@ public sealed partial class ApplicationsWindow : Window
         }
     }
 
-    private async void OneDriveButton_Click(Object sender, RoutedEventArgs e)
+    private async void RemoveWindowsApps_Click(Object sender, RoutedEventArgs e)
     {
         System.Windows.Forms.DialogResult result = System.Windows.Forms.MessageBox.Show(
-                "Uninstall OneDrive?\n\nAll explorer processes will be terminated.",
-                "OneDrive",
+                "Remove the following apps:\n\n" +
+                """
+"aimgr",
+"Clipchamp.Clipchamp",
+"Microsoft.BingNews",
+"Microsoft.OutlookForWindows",
+"Microsoft.Xbox.TCUI",
+"Microsoft.XboxGamingOverlay",
+"Microsoft.XboxIdentityProvider",
+"Microsoft.XboxSpeechToTextOverlay",
+"Microsoft.Windows.DevHome",
+"Microsoft.BingSearch",
+"Microsoft.GamingApp",
+"Microsoft.GetHelp",
+"Microsoft.MicrosoftEdge.Stable",
+"Microsoft.MicrosoftSolitaireCollection",
+"Microsoft.MicrosoftStickyNotes",
+"Microsoft.PowerAutomateDesktop",
+"Microsoft.Todos",
+"Microsoft.MicrosoftOfficeHub",
+"Microsoft.WindowsFeedbackHub",
+"Microsoft.YourPhone",
+"MicrosoftCorporationII.MicrosoftFamily",
+"MicrosoftCorporationII.QuickAssist",
+"MicrosoftWindows.Client.WebExperience",
+"MicrosoftWindows.CrossDevice",
+"MSTeams"
+""",
+                "Windows Apps",
                 System.Windows.Forms.MessageBoxButtons.YesNo,
                 System.Windows.Forms.MessageBoxIcon.Question);
 
         if (result != System.Windows.Forms.DialogResult.Yes) return;
 
         ((Button)sender).IsEnabled = false;
-        await RemoveOnDrive().ConfigureAwait(true);
+        await RemoveWindowsApps().ConfigureAwait(true);
         ((Button)sender).IsEnabled = true;
     }
 

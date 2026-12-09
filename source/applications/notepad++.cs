@@ -35,7 +35,7 @@ public sealed partial class ApplicationsWindow
 
             Utility.KillExplorer(true);
 
-            if (!Utility.Execute.Process(new(RunContextInfo.ExecutablePath + "\\assets\\Notepad++\\npp.8.9.7.Installer.x64.exe", "/S", true, true, true)).Success)
+            if (!Utility.Execute.Process(new(RunContextInfo.ExecutablePath + "\\assets\\Notepad++\\npp.8.9.9.1.Installer.x64.exe", "/S", true, true, true)).Success)
             {
                 Log.FastLog("Installer not found, aborted install", LogSeverity.Error, NOTEPADPLUSPLUS_SOURCE);
                 Utility.RestartExplorerForUser();

@@ -22,14 +22,13 @@
 
         <Button
             Background="LightGray"
-            Content="Remove OneDrive"
-			IsEnabled="False"
+            Content="Remove Windows Apps"
             Margin="0,10,10,0"
             Height="52"
             VerticalAlignment="Top"
             HorizontalAlignment="Right"
             Width="150"
-            Click="OneDriveButton_Click"
+            Click="RemoveWindowsApps_Click"
             />
 
         <Button

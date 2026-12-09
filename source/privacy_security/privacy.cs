@@ -1,53 +1,66 @@
+﻿using System;
+using System.IO;
 using BSS.Logging;
 using Microsoft.Win32;
-using System;
-using System.IO;
 using System.Threading.Tasks;
+using System.Runtime.InteropServices;
 
 public sealed partial class SecurityAndPrivacyWindow
 {
     private const String PRIVACY_SOURCE = "Privacy";
+
+    /* -------------------------------------------------------------------------- */
+
+    [DllImport("shell32", CharSet = CharSet.Unicode, SetLastError = true)]
+    // https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-commandlinetoargvw
+    private static extern unsafe Char** CommandLineToArgvW(String lpCmdLine, out Int32 pNumArgs);
+
+    [DllImport("kernel32", SetLastError = true)]
+    // https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-localfree
+    private static extern unsafe void* LocalFree(void* hMem);
+
+    /* -------------------------------------------------------------------------- */
 
     private async static Task Privacy()
     {
         OptionSelector.Option[] options =
         [
             new(true, false, "Don't track process starts for suggestions",                                      null!),
-                new(true, false, "Don't allow websites to access language lists",                                   null!),
-                new(true, false, "Remove advertisement ID",                                                         null!),
-                new(true, false, "Disable online voice recognition",                                                null!),
-                new(true, false, "Don't collect/send telemetry",                                                    null!),
-                new(true, false, "Deactivate event transcripts",                                                    null!),
-                new(true, false, "Deactivate tailored experience",                                                  null!),
-                new(true, false, "Deactivate feedback",                                                             null!),
-                new(true, false, "Deactivate recent search history",                                                null!),
-                new(true, false, "Deactivate search highlights",                                                    null!),
-                new(true, false, "Deactivate safe search",                                                          null!),
-                new(true, false, "Deactivate browsing history in Search",                                           null!),
-                new(true, false, "Remove Copilot and Recall",                                                       null!),
-                new(true, false, "*Disable/Manual potential services",                                              "M:HomeGroupListener, D:AJRouter, D:AssignedAccessManagerSvc, M:CDPSvc, D:diagnosticshub.standardcollector.service, M:EdgeUpdate, M:PcaSvc, D:RemoteRegistry, M:StateRepository"),
-                new(true, false, "Turn off lock screen notifications",                                              null!),
-                new(true, false, "Turn off reminders and calls on the lock screen",                                 null!),
-                new(true, false, "Deactivate remote control",                                                       null!),
-                new(true, false, "Deactivate app access to account information",                                    null!),
-                new(true, false, "Deactivate upload of user activities",                                            null!),
-                new(true, false, "Deactivate handwriting error reports",                                            null!),
-                new(true, false, "Deactivate advertising via Bluetooth",                                            null!),
-                new(true, false, "Deactivate cross device message and clipboard sync",                              null!),
-                new(true, false, "Deactivate Cortana",                                                              null!),
-                new(true, false, "Deactivate reports to SpyNet",                                                    null!),
-                new(true, false, "*Don't remember and show recently opened files",                                  "WIN + R will not keep track of entered commands"),
-                new(true, false, "Deactivate Lock scree tips and tricks",                                           null!),
-                new(true, false, "Deactivate DiagTrack service",                                                    null!),
-                new(true, false, "Deactivate Windows Error Reporting",                                              null!),
-                new(true, false, "Deactivate Mobile Device Management (MDM) registration",                          null!),
-                new(true, false, "*Deactivate CDP services",                                                        "MS Global Device Identifier: https://github.com/SmtimesIWndr/gdid-reversal"),
-                new(true, false, "*Try overwriting CDP IdentityCRL for all users",                                  "MS Global Device Identifier: https://github.com/SmtimesIWndr/gdid-reversal"),
-                new(true, false, "Deactivate Cross Device Resume",                                                  null!),
-                new(true, false, "Deactivate Superfetch and its service",                                           null!),
-            ];
+            new(true, false, "Don't allow websites to access language lists",                                   null!),
+            new(true, false, "Remove advertisement ID",                                                         null!),
+            new(true, false, "Disable online voice recognition",                                                null!),
+            new(true, false, "Don't collect/send telemetry",                                                    null!),
+            new(true, false, "Deactivate event transcripts",                                                    null!),
+            new(true, false, "Deactivate tailored experience",                                                  null!),
+            new(true, false, "Deactivate feedback",                                                             null!),
+            new(true, false, "Deactivate recent search history",                                                null!),
+            new(true, false, "Deactivate search highlights",                                                    null!),
+            new(true, false, "Deactivate safe search",                                                          null!),
+            new(true, false, "Deactivate browsing history in Search",                                           null!),
+            new(true, false, "Remove Copilot and Recall (all AI)",                                              null!),
+            new(true, false, "*Disable/Manual potential services",                                              "M:HomeGroupListener, D:AJRouter, D:AssignedAccessManagerSvc, M:CDPSvc, D:diagnosticshub.standardcollector.service, M:EdgeUpdate, M:PcaSvc, D:RemoteRegistry, M:StateRepository"),
+            new(true, false, "Turn off lock screen notifications",                                              null!),
+            new(true, false, "Turn off reminders and calls on the lock screen",                                 null!),
+            new(true, false, "Deactivate remote control",                                                       null!),
+            new(true, false, "Deactivate app access to account information",                                    null!),
+            new(true, false, "Deactivate upload of user activities",                                            null!),
+            new(true, false, "Deactivate handwriting error reports",                                            null!),
+            new(true, false, "Deactivate advertising via Bluetooth",                                            null!),
+            new(true, false, "Deactivate cross device message and clipboard sync",                              null!),
+            new(true, false, "Deactivate Cortana",                                                              null!),
+            new(true, false, "Deactivate reports to SpyNet",                                                    null!),
+            new(true, false, "*Don't remember and show recently opened files",                                  "WIN + R will not keep track of entered commands"),
+            new(true, false, "Deactivate Lock scree tips and tricks",                                           null!),
+            new(true, false, "Deactivate DiagTrack service",                                                    null!),
+            new(true, false, "Deactivate Windows Error Reporting",                                              null!),
+            new(true, false, "Deactivate Mobile Device Management (MDM) registration",                          null!),
+            new(true, false, "*Deactivate CDP services",                                                        "MS Global Device Identifier: https://github.com/SmtimesIWndr/gdid-reversal"),
+            new(true, false, "*Try overwriting CDP IdentityCRL for all users",                                  "MS Global Device Identifier: https://github.com/SmtimesIWndr/gdid-reversal"),
+            new(true, false, "Deactivate Superfetch and its service",                                           null!),
+            new(true, false, "Deactivate App Diagnostics",                                                      null!),
+        ];
 
-        OptionSelector optionSelector = new("Privacy", options, new(true, 0, "privacy.cfg"));
+        OptionSelector optionSelector = new("Privacy", options, new(true, 1, "privacy.cfg"));
         optionSelector.ShowDialog();
 
         if (!optionSelector.Result.CommitSelection) return;
@@ -245,15 +258,19 @@ public sealed partial class SecurityAndPrivacyWindow
             {
                 if (optionSelector.Result.UserSelection[12])
                 {
-                    Log.FastLog("Removing Copilot and Recall", LogSeverity.Info, PRIVACY_SOURCE);
+                    Log.FastLog("Removing Copilot and Recall (all AI)", LogSeverity.Info, PRIVACY_SOURCE);
 
-                    Utility.Execute.Process(new(@"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", "-c \"Get-AppxPackage -AllUsers | Where-Object {$_.Name -Like '*Microsoft.Copilot*'} | Remove-AppxPackage -AllUsers -ErrorAction Continue\"", true, true, true));
+                    Log.FastLog("Removing aimgr", LogSeverity.Info, PRIVACY_SOURCE);
+                    Utility.Execute.Process(new(@"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", "-c \"Get-AppxProvisionedPackage -Online | Where-Object DisplayName -eq 'aimgr' | Remove-AppxProvisionedPackage -Online\"", true, true, true));
+                    Utility.Execute.Process(new(@"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", "-c \"Get-AppxPackage -AllUsers | Where-Object Name -eq 'aimgr' | Remove-AppxPackage -AllUsers\"", true, true, true));
+                    
                     Registry.SetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\Shell\\BrandedKey", "BrandedKeyChoiceType", "Search", RegistryValueKind.String);
                     Registry.SetValue("HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot", "TurnOffWindowsCopilot", 1, RegistryValueKind.DWord);
                     Registry.SetValue("HKEY_LOCAL_MACHINE\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot", "TurnOffWindowsCopilot", 1, RegistryValueKind.DWord);
                     Registry.SetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "ShowCopilotButton", 0, RegistryValueKind.DWord);
                     Registry.SetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\Shell\\Copilot\\BingChat", "IsUserEligible", 0, RegistryValueKind.DWord);
 
+                    Log.FastLog("Removing Recall", LogSeverity.Info, PRIVACY_SOURCE);
                     Utility.Execute.Process(new(@"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", "-c \"Disable-WindowsOptionalFeature -Online -FeatureName 'Recall'\"", true, true, true));
                     Registry.SetValue("HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\Windows\\WindowsAI", "DisableAIDataAnalysis", 1, RegistryValueKind.DWord);
                     Registry.SetValue("HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\Windows\\WindowsAI\\DisableAIDataAnalysis", "value", 1, RegistryValueKind.DWord);
@@ -266,11 +283,47 @@ public sealed partial class SecurityAndPrivacyWindow
                     Registry.SetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "DisableAIDataAnalysis", 1, RegistryValueKind.DWord);
                     Registry.SetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "AllowRecallEnablement", 0, RegistryValueKind.DWord);
                     Registry.SetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "AllowRecallExport", 0, RegistryValueKind.DWord);
+
+                    Registry.SetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\EdgeUpdate", "Install{C50565E9-CCCF-44B4-BA15-5AC5C6569197}", 0, RegistryValueKind.DWord);
+                    if (Directory.Exists("C:\\Program Files (x86)\\Microsoft\\Copilot\\"))
+                    {
+                        Object value = Registry.GetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Microsoft Copilot", "UninstallString", null);
+                        if (value != null && value.GetType() == typeof(String))
+                        {
+                            Log.FastLog("Removing Microsoft Copilot", LogSeverity.Info, PRIVACY_SOURCE);
+
+                            unsafe // yeye ahh way to get the app and args as two strings
+                            {
+                                Char** argumentArrayPointer = CommandLineToArgvW((String)value, out Int32 argumentCount);
+
+                                // pray there is at least one element
+                                String filePath = Marshal.PtrToStringUni((IntPtr)argumentArrayPointer[0]);
+
+                                String arguments = "";
+
+                                for (Int32 i = 1; i < argumentCount; ++i)
+                                {
+                                    arguments += " " + Marshal.PtrToStringUni((IntPtr)argumentArrayPointer[i]);
+                                }
+
+                                Utility.Execute.Process(new(filePath, arguments, true, true, true));
+
+                                LocalFree(argumentArrayPointer);
+                            }
+                        }
+                    }
+
+                    String[] empty = [""];
+                    Registry.SetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "LetAppsAccessSystemAIModels", 2, RegistryValueKind.DWord);
+                    Registry.SetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "LetAppsAccessSystemAIModels_ForceDenyTheseApps", empty, RegistryValueKind.MultiString);
+                    Registry.SetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "LetAppsAccessSystemAIModels_ForceAllowTheseApps", empty, RegistryValueKind.MultiString);
+                    Registry.SetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "LetAppsAccessSystemAIModels_UserInControlOfTheseApps", empty, RegistryValueKind.MultiString);
+                    Registry.SetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\systemAIModels", "Value", "Deny", RegistryValueKind.String);
                 }
             }
             catch (Exception exception)
             {
-                Log.FastLog("Removing Copilot and Recall failed with: " + exception.Message, LogSeverity.Error, PRIVACY_SOURCE);
+                Log.FastLog("Removing Copilot and Recall (all AI) failed with: " + exception.Message, LogSeverity.Error, PRIVACY_SOURCE);
             }
 
             try
@@ -431,15 +484,21 @@ public sealed partial class SecurityAndPrivacyWindow
             {
                 if (optionSelector.Result.UserSelection[21])
                 {
-                    Log.FastLog("[MACHINE] Deactivating cross device message and clipboard sync", LogSeverity.Info, PRIVACY_SOURCE);
+                    Log.FastLog("[MACHINE][USER] Deactivating cross device message and clipboard sync", LogSeverity.Info, PRIVACY_SOURCE);
 
                     Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Messaging", "AllowMessageSync", 0, RegistryValueKind.DWord);
                     Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Messaging", "AllowCrossDeviceClipboard", 0, RegistryValueKind.DWord);
+
+                    Registry.SetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\CrossDeviceResume\\Configuration", "IsResumeAllowed", 0, RegistryValueKind.DWord);
+                    Registry.SetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\CrossDeviceResume\\Configuration", "IsOneDriveResumeAllowed", 0, RegistryValueKind.DWord);
+                    Registry.SetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\CrossDeviceResume\\Configuration\\DynamicAppListing\\onedrive", "IsEnabled", 0, RegistryValueKind.DWord);
+                    
+                    Registry.SetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "IsEnabled", 0, RegistryValueKind.DWord);
                 }
             }
             catch (Exception exception)
             {
-                Log.FastLog("[MACHINE] Deactivating cross device message and clipboard sync failed with: " + exception.Message, LogSeverity.Error, PRIVACY_SOURCE);
+                Log.FastLog("[MACHINE][USER] Deactivating cross device message and clipboard sync failed with: " + exception.Message, LogSeverity.Error, PRIVACY_SOURCE);
             }
 
             try
@@ -487,10 +546,7 @@ public sealed partial class SecurityAndPrivacyWindow
             {
                 if (optionSelector.Result.UserSelection[24])
                 {
-                    Log.FastLog("[USER] Don't remember and show recently opened files", LogSeverity.Info, PRIVACY_SOURCE);
-
-                    RegistryKey key = Registry.CurrentUser.OpenSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RecentDocs", true);
-                    key?.DeleteValue("MRUListEx", false);
+                    Log.FastLog("[MACHINE][USER] Don't remember and show recently opened files", LogSeverity.Info, PRIVACY_SOURCE);
 
                     Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer", "ShowFrequent", 0, RegistryValueKind.DWord);
                     Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer", "ShowRecent", 0, RegistryValueKind.DWord);
@@ -498,11 +554,21 @@ public sealed partial class SecurityAndPrivacyWindow
                     Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer", "ShowCloudFilesInQuickAccess", 0, RegistryValueKind.DWord);
                     Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Start", "ShowRecentList", 0, RegistryValueKind.DWord);
                     Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_TrackDoc", 0, RegistryValueKind.DWord);
+                    
+                    // modern version of above?
+                    // or explorer vs settings UI changes
+
+                    Registry.SetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "Start_TrackDocs", 0, RegistryValueKind.DWord);
+                    Registry.SetValue("HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows Search", "DisableFindMyFilesExperimentOverride", 0, RegistryValueKind.DWord);
+                    Registry.SetValue("HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows Search", "FindMyFilesExperimentOverride", 0, RegistryValueKind.DWord);
+
+                    RegistryKey key = Registry.CurrentUser.OpenSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RecentDocs", true);
+                    key?.DeleteSubKeyTree("RecentDocs", false);
                 }
             }
             catch (Exception exception)
             {
-                Log.FastLog("[USER] Don't remember recently opened files failed with: " + exception.Message, LogSeverity.Error, PRIVACY_SOURCE);
+                Log.FastLog("[MACHINE][USER] Don't remember recently opened files failed with: " + exception.Message, LogSeverity.Error, PRIVACY_SOURCE);
             }
 
             try
@@ -621,20 +687,6 @@ public sealed partial class SecurityAndPrivacyWindow
             {
                 if (optionSelector.Result.UserSelection[31])
                 {
-                    Log.FastLog("[USER] Disabling Cross Device Resume", LogSeverity.Info, PRIVACY_SOURCE);
-                    Registry.SetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\CrossDeviceResume\\Configuration", "IsResumeAllowed", 0, RegistryValueKind.DWord);
-                    Registry.SetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\CrossDeviceResume\\Configuration", "IsOneDriveResumeAllowed", 0, RegistryValueKind.DWord);
-                }
-            }
-            catch (Exception exception)
-            {
-                Log.FastLog("[USER] Disabling Cross Device Resume failed with: " + exception.Message, LogSeverity.Error, PRIVACY_SOURCE);
-            }
-
-            try
-            {
-                if (optionSelector.Result.UserSelection[32])
-                {
                     Log.FastLog("[MACHINE] Disabling Superfetch and its service", LogSeverity.Info, PRIVACY_SOURCE);
                     Registry.SetValue("HKEY_LOCAL_MACHINE\\System\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters", "EnablePrefetcher", 0, RegistryValueKind.DWord);
                     Registry.SetValue("HKEY_LOCAL_MACHINE\\System\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters", "EnableSuperfetch", 0, RegistryValueKind.DWord);
@@ -667,6 +719,22 @@ public sealed partial class SecurityAndPrivacyWindow
             catch (Exception exception)
             {
                 Log.FastLog("[MACHINE] Disabling Superfetch and its service failed with: " + exception.Message, LogSeverity.Error, PRIVACY_SOURCE);
+            }
+
+            try
+            {
+                if (optionSelector.Result.UserSelection[32])
+                {
+                    Int64 now = DateTime.Now.ToFileTimeUtc();
+
+                    Log.FastLog("[MACHINE] Deactivate App Diagnostics", LogSeverity.Info, PRIVACY_SOURCE);
+                    Registry.SetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "LetAppsGetDiagnosticInfo", 2, RegistryValueKind.DWord);
+                    Registry.SetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appDiagnostics", "Value", "Deny", RegistryValueKind.String);
+                }
+            }
+            catch (Exception exception)
+            {
+                Log.FastLog("[MACHINE][User] Deactivate App Diagnostics failed with: " + exception.Message, LogSeverity.Error, PRIVACY_SOURCE);
             }
 
             Utility.RestartExplorerForUser();
