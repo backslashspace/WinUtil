@@ -60,6 +60,9 @@ public sealed partial class SystemSecurityWindow
         if (result == System.Windows.Forms.DialogResult.Cancel) return;
         else if (result == System.Windows.Forms.DialogResult.Yes) useUEFILock = true;
 
+        RegistryKey controlDeviceGuard = Registry.LocalMachine.OpenSubKey("System\\CurrentControlSet\\Control", true);
+        controlDeviceGuard?.DeleteSubKeyTree("DeviceGuard", false);
+
         Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa", "LsaCfgFlags", useUEFILock ? 1 : 2, RegistryValueKind.DWord);
 
         Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\DeviceGuard", "RequirePlatformSecurityFeatures", 3, RegistryValueKind.DWord);
@@ -68,38 +71,38 @@ public sealed partial class SystemSecurityWindow
         Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\DeviceGuard", "MachineIdentityIsolation", 2, RegistryValueKind.DWord);
         Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\DeviceGuard", "LsaCfgFlags", useUEFILock ? 1 : 2, RegistryValueKind.DWord);
         Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\DeviceGuard", "HVCIMATRequired", 1, RegistryValueKind.DWord);
-        Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\DeviceGuard", "HypervisorEnforcedCodeIntegrity", 1, RegistryValueKind.DWord);
-        Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\DeviceGuard", "EnableVirtualizationBasedSecurity", useUEFILock ? 1 : 2, RegistryValueKind.DWord);
+        Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\DeviceGuard", "HypervisorEnforcedCodeIntegrity", useUEFILock ? 1 : 2, RegistryValueKind.DWord);
+        Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\DeviceGuard", "EnableVirtualizationBasedSecurity", 1, RegistryValueKind.DWord);
 
-        Registry.SetValue(@"HKEY_LOCAL_MACHINE\System\ControlSet001\Control\DeviceGuard", "Locked", 1, RegistryValueKind.DWord);
-        Registry.SetValue(@"HKEY_LOCAL_MACHINE\System\ControlSet001\Control\DeviceGuard", "EnableVirtualizationBasedSecurity", 1, RegistryValueKind.DWord);
+        Registry.SetValue(@"HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\DeviceGuard", "Locked", useUEFILock ? 1 : 0, RegistryValueKind.DWord);
+        Registry.SetValue(@"HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\DeviceGuard", "EnableVirtualizationBasedSecurity", 1, RegistryValueKind.DWord);
 
-        Registry.SetValue(@"HKEY_LOCAL_MACHINE\System\ControlSet001\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity", "Locked", 1, RegistryValueKind.DWord);
-        Registry.SetValue(@"HKEY_LOCAL_MACHINE\System\ControlSet001\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity", "HVCIMATRequired", 1, RegistryValueKind.DWord);
-        Registry.SetValue(@"HKEY_LOCAL_MACHINE\System\ControlSet001\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity", "Enabled", 1, RegistryValueKind.DWord);
+        Registry.SetValue(@"HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity", "Locked", useUEFILock ? 1 : 0, RegistryValueKind.DWord);
+        Registry.SetValue(@"HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity", "HVCIMATRequired", 1, RegistryValueKind.DWord);
+        Registry.SetValue(@"HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity", "Enabled", 1, RegistryValueKind.DWord);
 
-        Registry.SetValue(@"HKEY_LOCAL_MACHINE\System\ControlSet001\Control\DeviceGuard\Scenarios\KernelShadowStacks", "Enabled", 1, RegistryValueKind.DWord);
+        Registry.SetValue(@"HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\DeviceGuard\Scenarios\KernelShadowStacks", "Enabled", 1, RegistryValueKind.DWord);
 
         Log.FastLog($"Enabled virtualization based security features {(useUEFILock ? "with" : "without")} UEFI lock, a restart is needed to apply the changes. You may want check the status with msinfo32 | consider using 'bcdedit /set hypervisorlaunchtype on'", LogSeverity.Info, VBS_SOURCE);
     }
 
     private static void DisableVBS()
     {
-        RegistryKey controlLsa = Registry.LocalMachine.OpenSubKey("SYSTEM\\CurrentControlSet\\Control\\Lsa", true);
-        controlLsa?.DeleteValue("LsaCfgFlags", false);
+        RegistryKey systemDeviceGuard = Registry.LocalMachine.OpenSubKey("System\\CurrentControlSet\\Control", true);
+        systemDeviceGuard?.DeleteSubKeyTree("DeviceGuard", false);
+        Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa", "LsaCfgFlags", 0, RegistryValueKind.DWord);
+        Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\DeviceGuard", "Locked", 0, RegistryValueKind.DWord);
+        Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\DeviceGuard", "EnableVirtualizationBasedSecurity", 0, RegistryValueKind.DWord);
+        Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity", "Locked", 0, RegistryValueKind.DWord);
+        Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity", "Enabled", 0, RegistryValueKind.DWord);
+        Registry.SetValue(@"HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\DeviceGuard\Scenarios\KernelShadowStacks", "Enabled", 0, RegistryValueKind.DWord);
+        Registry.SetValue(@"HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\DeviceGuard\Scenarios\KernelShadowStacks", "AuditModeEnabled", 0, RegistryValueKind.DWord);
 
-        RegistryKey windowsDeviceGuard = Registry.LocalMachine.OpenSubKey("Software\\Policies\\Microsoft\\Windows\\DeviceGuard", true);
-        windowsDeviceGuard?.DeleteValue("RequirePlatformSecurityFeatures", false);
-        windowsDeviceGuard?.DeleteValue("ConfigureKernelShadowStacksLaunch", false);
-        windowsDeviceGuard?.DeleteValue("ConfigureSystemGuardLaunch", false);
-        windowsDeviceGuard?.DeleteValue("MachineIdentityIsolation", false);
-        windowsDeviceGuard?.DeleteValue("LsaCfgFlags", false);
-        windowsDeviceGuard?.DeleteValue("HVCIMATRequired", false);
-        windowsDeviceGuard?.DeleteValue("HypervisorEnforcedCodeIntegrity", false);
-        windowsDeviceGuard?.DeleteValue("EnableVirtualizationBasedSecurity", false);
-
-        RegistryKey controlDeviceGuard = Registry.LocalMachine.OpenSubKey("System\\ControlSet001\\Control", true);
-        controlDeviceGuard?.DeleteSubKeyTree("DeviceGuard", false);
+        RegistryKey deviceGuardPolicy = Registry.LocalMachine.OpenSubKey("Software\\Policies\\Microsoft\\Windows", true);
+        deviceGuardPolicy?.DeleteSubKeyTree("DeviceGuard", false);
+        Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\DeviceGuard", "LsaCfgFlags", 0, RegistryValueKind.DWord);
+        Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\DeviceGuard", "HypervisorEnforcedCodeIntegrity", 0, RegistryValueKind.DWord);
+        Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\DeviceGuard", "EnableVirtualizationBasedSecurity", 0, RegistryValueKind.DWord);
 
         Log.FastLog($"Removed VBS config values from the registry, a restart is needed to apply the changes. You may want check the status with msinfo32 | consider using 'bcdedit /set hypervisorlaunchtype off'", LogSeverity.Info, VBS_SOURCE);
 

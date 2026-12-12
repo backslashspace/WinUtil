@@ -41,7 +41,7 @@ public sealed partial class BaseConfigurationWindow
             new(true, false, "Turn off auto installation of Microsoft Teams in the taskbar",                            null!),
             new(true, false, "Disable Windows Defender reminder to sign into a MS account",                             null!),
             new(true, false, "Disable Windows Defender reminder to turn on Edge SmartScreen filter",                    null!),
-            new(true, false, "Disable 'News and Interest' and Widgets in taskbar*",                                     "Can only be removed when the user choice protection driver was removed via 'sc.exe delete UCPD' (requires a reboot) - also remove the scheduled installation task.."!),
+            new(true, false, "*Disable 'News and Interest' and Widgets in taskbar",                                     "Can only be removed when the user choice protection driver was removed via 'sc.exe delete UCPD' (requires a reboot) - also remove the scheduled installation task.."!),
             new(true, false, "Disable OneDrive Notifications in Explorer",                                              null!),
             new(true, false, "Show more apps in the start menu",                                                        null!),
             new(true, false, "Enable Numlock on start",                                                                 null!),
